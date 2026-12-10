@@ -1,28 +1,320 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Berkeley Harsch | Engineering Portfolio</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #222; }
-    h1 { margin-bottom: 0; }
-    .project { border-top: 1px solid #ddd; padding: 20px 0; }
-    img { max-width: 100%; }
+    :root {
+      --beige: #f3ecdf;
+      --banner: #e6d9c3;
+      --card: #fffaf1;
+      --ink: #2b2620;
+      --muted: #6b6155;
+      --accent: #8a5a2b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--beige);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    a { color: var(--accent); }
+
+    /* ---------- Banner ---------- */
+    header {
+      background: var(--banner);
+      border-bottom: 1px solid #d6c6aa;
+    }
+    .banner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 30%;
+      border: 4px solid var(--card);
+      box-shadow: 0 4px 14px rgba(60, 40, 20, 0.18);
+      flex-shrink: 0;
+    }
+    .banner h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.4rem;
+      font-weight: normal;
+      margin: 0;
+    }
+    .banner .tagline { margin: 4px 0 12px; color: var(--muted); font-size: 1.05rem; }
+    .links a {
+      display: inline-block;
+      margin-right: 10px;
+      padding: 5px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .links a:hover { background: var(--accent); color: var(--card); }
+
+    /* ---------- Projects ---------- */
+    main { max-width: 1100px; margin: 0 auto; padding: 36px 24px 60px; }
+    main h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: normal;
+      font-size: 1.7rem;
+      margin: 0 0 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(60, 40, 20, 0.10);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      text-align: left;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+    }
+    .card:hover, .card:focus-visible {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(60, 40, 20, 0.18);
+      outline: none;
+    }
+    .card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-bottom: 1px solid #eadfcc; }
+    .card .body { padding: 16px 18px 18px; }
+    .card h3 { margin: 0 0 6px; font-size: 1.1rem; }
+    .card p { margin: 0 0 12px; color: var(--muted); font-size: 0.95rem; }
+    .tags span {
+      display: inline-block;
+      background: var(--beige);
+      border-radius: 4px;
+      padding: 2px 8px;
+      margin: 0 6px 6px 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .view { color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+
+    /* ---------- Slideshow ---------- */
+    .viewer {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 22, 16, 0.94);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      padding: 20px;
+    }
+    .viewer.open { display: flex; }
+    .viewer-top {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #f3ecdf;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+    .viewer-top h3 { margin: 0; font-weight: normal; font-family: Georgia, serif; font-size: 1.2rem; }
+    .viewer-top a { color: #e6d9c3; font-size: 0.9rem; margin-right: 18px; }
+    .close {
+      background: none; border: none; color: #f3ecdf;
+      font-size: 2rem; line-height: 1; cursor: pointer;
+    }
+    .stage { position: relative; width: 100%; max-width: 1100px; }
+    .stage img { width: 100%; max-height: 78vh; object-fit: contain; display: block; border-radius: 6px; background: #fff; }
+    .arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(255, 250, 241, 0.85); border: none;
+      width: 44px; height: 44px; border-radius: 50%;
+      font-size: 1.4rem; cursor: pointer; color: var(--ink);
+    }
+    .arrow:hover { background: #fff; }
+    .prev { left: 10px; }
+    .next { right: 10px; }
+    .counter { color: #d8ccb6; margin-top: 12px; font-size: 0.9rem; }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-bottom: 30px; }
+
+    @media (max-width: 600px) {
+      .banner { flex-direction: column; text-align: center; }
+      .avatar { width: 120px; height: 120px; }
+      .banner h1 { font-size: 2rem; }
+    }
   </style>
 </head>
 <body>
-  <h1>Berkeley Harsch</h1>
-  <p>Engineering student at Harvey Mudd College | Mechanical, energy &amp; materials</p>
-  <p><a href="resume.pdf">Resume</a> · <a href="mailto:you@email.com">Email</a> · <a href="https://linkedin.com/in/yourname">LinkedIn</a></p>
 
-  <h2>Projects</h2>
+  <header>
+    <div class="banner">
+      <img class="avatar" src="1762296299488.jpg" alt="Berkeley Harsch">
+      <div>
+        <h1>Berkeley Harsch</h1>
+        <p class="tagline">Engineering student at Harvey Mudd College · Mechanical, energy &amp; materials</p>
+        <div class="links">
+          <!-- TODO: put in your real email and LinkedIn -->
+          <a href="mailto:your.email@hmc.edu">Email</a>
+          <a href="https://www.linkedin.com/in/your-profile">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </header>
 
-  <div class="project">
-    <h3>Project Title</h3>
-    <p><b>Problem:</b> What were you trying to solve?</p>
-    <p><b>My role:</b> What did you personally do?</p>
-    <p><b>Result:</b> What happened? Include numbers if you can.</p>
+  <main>
+    <h2>Projects</h2>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <footer>© 2026 Berkeley Harsch</footer>
+
+  <!-- Slideshow (hidden until a project is clicked) -->
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true">
+    <div class="viewer-top">
+      <h3 id="viewer-title"></h3>
+      <div>
+        <a id="viewer-pdf" href="#" target="_blank">Download PDF</a>
+        <button class="close" id="close" aria-label="Close">&times;</button>
+      </div>
+    </div>
+    <div class="stage">
+      <img id="slide" src="" alt="">
+      <button class="arrow prev" id="prev" aria-label="Previous slide">&#8249;</button>
+      <button class="arrow next" id="next" aria-label="Next slide">&#8250;</button>
+    </div>
+    <div class="counter" id="counter"></div>
   </div>
+
+  <script>
+    // ===== Your projects. To add one: copy a block, change the details. =====
+    const projects = [
+      {
+        id: "flow-field",
+        title: "Stamped Flow Field for an Al-Air Battery",
+        summary: "Replaced a bulky graphite flow field with a 0.1 mm stamped nickel plate pressed between 3D-printed dies. UTK Electrochemical Energy & Storage Lab.",
+        tags: ["Design for manufacturing", "3D printing", "Electrochemistry"],
+        slides: ["flowfield-1.jpg", "flowfield-2.jpg", "flowfield-3.jpg", "flowfield-4.jpg"],
+        pdf: "Flow_Field_Design_3.pdf"
+      },
+      {
+        id: "sandia",
+        title: "BTO-PDMS Capacitor Dielectrics (Sandia Clinic)",
+        summary: "Developed a fabrication process for barium titanate nanocomposites, measured dielectric constant by particle size, and built a COMSOL electrostatic model.",
+        tags: ["Materials", "COMSOL", "MATLAB", "Lab fabrication"],
+        slides: ["sandia-1.jpg", "sandia-2.jpg", "sandia-3.jpg", "sandia-4.jpg", "sandia-5.jpg"],
+        pdf: "Sandia_Labs.pdf"
+      },
+      {
+        id: "nozzle",
+        title: "E240: Bell Nozzle CFD",
+        summary: "MATLAB-optimized parabolic nozzle produced 4% more thrust than a linear nozzle in ANSYS Fluent by weakening shock reflections.",
+        tags: ["ANSYS Fluent", "MATLAB", "Compressible flow"],
+        slides: ["fluids-1.jpg"],
+        pdf: "Fluids_Presy.pdf"
+      },
+      {
+        id: "wind-turbine",
+        title: "E131: Wind Turbine Near a Hill",
+        summary: "Wind tunnel test of a 3D-printed turbine and hill showing how terrain placement reduces effective wind speed and power.",
+        tags: ["Wind tunnel testing", "3D printing", "Fluid mechanics"],
+        slides: ["fluids-2.jpg"],
+        pdf: "Fluids_Presy.pdf"
+      }
+    ];
+
+    // ===== Build the project cards =====
+    const grid = document.getElementById("grid");
+    projects.forEach((p, i) => {
+      const card = document.createElement("button");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="slides/${p.slides[0]}" alt="${p.title} preview" loading="lazy">
+        <div class="body">
+          <h3>${p.title}</h3>
+          <p>${p.summary}</p>
+          <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join("")}</div>
+          <span class="view">View slides (${p.slides.length}) &rarr;</span>
+        </div>`;
+      card.addEventListener("click", () => openViewer(i));
+      grid.appendChild(card);
+    });
+
+    // ===== Slideshow =====
+    const viewer = document.getElementById("viewer");
+    const slideImg = document.getElementById("slide");
+    let current = 0, slideIndex = 0;
+
+    function openViewer(i) {
+      current = i; slideIndex = 0;
+      const p = projects[i];
+      document.getElementById("viewer-title").textContent = p.title;
+      document.getElementById("viewer-pdf").href = p.pdf;
+      viewer.classList.add("open");
+      document.body.style.overflow = "hidden";
+      history.replaceState(null, "", "#" + p.id);
+      showSlide();
+    }
+    function closeViewer() {
+      viewer.classList.remove("open");
+      document.body.style.overflow = "";
+      history.replaceState(null, "", location.pathname);
+    }
+    function showSlide() {
+      const p = projects[current];
+      slideImg.src = "slides/" + p.slides[slideIndex];
+      slideImg.alt = `${p.title}, slide ${slideIndex + 1}`;
+      document.getElementById("counter").textContent = `${slideIndex + 1} / ${p.slides.length}`;
+      const multi = p.slides.length > 1;
+      document.getElementById("prev").style.display = multi ? "" : "none";
+      document.getElementById("next").style.display = multi ? "" : "none";
+    }
+    function step(d) {
+      const n = projects[current].slides.length;
+      slideIndex = (slideIndex + d + n) % n;
+      showSlide();
+    }
+
+    document.getElementById("prev").onclick = () => step(-1);
+    document.getElementById("next").onclick = () => step(1);
+    document.getElementById("close").onclick = closeViewer;
+    viewer.addEventListener("click", e => { if (e.target === viewer) closeViewer(); });
+    document.addEventListener("keydown", e => {
+      if (!viewer.classList.contains("open")) return;
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "Escape") closeViewer();
+    });
+
+    // Swipe on phones
+    let touchX = null;
+    slideImg.addEventListener("touchstart", e => touchX = e.touches[0].clientX, { passive: true });
+    slideImg.addEventListener("touchend", e => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+      touchX = null;
+    });
+
+    // Open a project directly from a link like yoursite.github.io/#sandia
+    const fromHash = projects.findIndex(p => "#" + p.id === location.hash);
+    if (fromHash >= 0) openViewer(fromHash);
+  </script>
 </body>
 </html>
