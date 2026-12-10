@@ -102,7 +102,7 @@
     }
     .card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-bottom: 1px solid #eadfcc; }
     .card .body { padding: 16px 18px 18px; }
-    .card h3 { margin: 0 0 6px; font-size: 1.1rem; }
+    .card h3 { margin: 0 0 12px; font-size: 1.1rem; }
     .card p { margin: 0 0 12px; color: var(--muted); font-size: 0.95rem; }
     .tags span {
       display: inline-block;
@@ -200,7 +200,7 @@
       </div>
     </div>
     <div class="stage">
-      <img id="slide" src="" alt="">
+      <img id="slide" src="" alt="" onerror="fallback(this)">
       <button class="arrow prev" id="prev" aria-label="Previous slide">&#8249;</button>
       <button class="arrow next" id="next" aria-label="Next slide">&#8250;</button>
     </div>
@@ -244,16 +244,21 @@
       }
     ];
 
+    // If an image isn't in the slides folder, look for it in the main folder instead
+    function fallback(img) {
+      const src = img.getAttribute("src");
+      if (src && src.startsWith("slides/")) img.src = src.replace("slides/", "");
+    }
+
     // ===== Build the project cards =====
     const grid = document.getElementById("grid");
     projects.forEach((p, i) => {
       const card = document.createElement("button");
       card.className = "card";
       card.innerHTML = `
-        <img src="slides/${p.slides[0]}" alt="${p.title} preview" loading="lazy">
+        <img src="slides/${p.slides[0]}" alt="${p.title} preview" loading="lazy" onerror="fallback(this)">
         <div class="body">
           <h3>${p.title}</h3>
-          <p>${p.summary}</p>
           <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join("")}</div>
           <span class="view">View slides (${p.slides.length}) &rarr;</span>
         </div>`;
